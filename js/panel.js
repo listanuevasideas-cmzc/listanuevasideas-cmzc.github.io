@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // El Colaborador también ve y responde los mensajes: usa la sección de Administración sólo con Mensajes
     document.querySelectorAll("[data-admin]").forEach(el => el.hidden = false);
     $("#navAdmTxt").textContent = "Mensajes";
+    document.querySelector('a[href="#admin"] use').setAttribute("href", "#i-mail");
     $("#v-admin .view-head").innerHTML = "<h1>Mensajes</h1><p>Lo que llega del formulario de contacto y de Consultas y propuestas. Las respuestas salen desde hola@corredorespublicos.com.ar.</p>";
   }
   const side = $("#sidebar"), scrim = $("#scrim");
