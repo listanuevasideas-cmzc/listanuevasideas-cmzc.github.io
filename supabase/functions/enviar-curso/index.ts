@@ -71,7 +71,7 @@ ${e.encabezado ? `<p style="margin:0 0 22px;font-size:15px;line-height:1.6">${es
     for (let i = 0; i < para.length; i += 50) {
       const tanda = para.slice(i, i + 50);
       await smtp.sendMail({
-        from: { name: "corredorespublicos", address: user },
+        from: { name: "Corredores Publicos", address: user },
         to: prueba === true ? tanda : { name: "Colegas", address: user },
         bcc: prueba === true ? undefined : tanda,
         subject: `${prueba === true ? "[Prueba] " : ""}Capacitación: ${String(e.titulo).replace(/[\r\n]+/g, " ").slice(0, 150)}`,
