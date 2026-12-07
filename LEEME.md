@@ -61,3 +61,5 @@ Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colabo
 - Las consultas ya no incluyen denuncias por ejercicio ilegal: ese trámite es del Colegio, no del sitio.
 
 - **Aviso al aprobar (06/12/2026):** cuando alguien pasa a aprobado (lo apruebe el administrador o un colaborador) recibe solo el email “Tu acceso ya está habilitado”, una única vez por aprobación. El botón **Avisar** queda para reenviarlo y envía desde hola@corredorespublicos.com.ar un email con el mismo estilo que el de confirmación (función `avisar-acceso`) y deja marcado “Avisado el …” en la lista; si ya se avisó, pide confirmar antes de reenviar.
+
+- **Pedidos de aprobación (06/12/2026):** la lista de “Registros pendientes” del Colaborador y el aviso de pendientes del administrador se actualizan solos (cada minuto, al volver a la pestaña y al entrar a la sección); antes sólo se leían al abrir el panel.

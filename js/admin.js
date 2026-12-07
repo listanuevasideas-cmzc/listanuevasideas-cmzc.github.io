@@ -448,5 +448,6 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   const recargar = async () => { await contadores(); await mostrar(); };
 
   contadores().then(() => { if (!perfiles.some(x => x.estado === "pendiente")) filtro = "todos"; return mostrar(); });
+  recargar.contadores = contadores; // para actualizar los avisos sin redibujar la pantalla
   return recargar;
 };

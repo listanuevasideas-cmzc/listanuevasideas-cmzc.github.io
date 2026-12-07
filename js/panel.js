@@ -200,7 +200,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (esAdmin && window.initAdmin) refrescarAdmin = window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
 
   // Recién ahora que hay datos: dibujar el curso y, si se llegó por un link de invitación, abrirlo
-  alRutear = renderCurso;
+  alRutear = () => { renderCurso(); if (location.hash === "#solicitudes") cargarSolicitudes(); };
+  // Los pedidos de aprobación llegan en cualquier momento: se actualizan solos (cada minuto, al volver a la pestaña y al entrar a la sección)
+  const alDia = () => { cargarSolicitudes().catch(() => {}); refrescarAdmin?.contadores?.().catch(() => {}); };
+  setInterval(() => { if (!document.hidden) alDia(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) alDia(); });
   let guardado = null;
   try { guardado = localStorage.getItem(CURSO); localStorage.removeItem(CURSO); } catch (e) {}
   if (guardado) location.hash = "curso-" + guardado;
