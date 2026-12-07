@@ -11,7 +11,7 @@ window.NI_CONFIG = {
 
   // --- Datos de contacto ----------------------------------------
   instagram: "",
-  email: "",          // ej: "contacto@corredorespublicos.com.ar"
+  email: "hola@corredorespublicos.com.ar",
   whatsapp: "",       // ej: "5493487000000" (sin + ni espacios)
 
   // Partidos de la jurisdicción (para el formulario de registro)
