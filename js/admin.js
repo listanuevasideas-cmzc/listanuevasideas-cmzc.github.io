@@ -65,8 +65,9 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const dl = f.opciones ? `<datalist id="${id}_l">${f.opciones.map(o => `<option value="${u.esc(o)}">`).join("")}</datalist>` : "";
     return `<div class="field">${lab}<input class="input" id="${id}" name="${f.k}" type="${f.tipo || "text"}" value="${u.esc(val)}"${list}>${dl}${hint}</div>`;
   };
-  function abrirForm(titulo, campos, fila, guardar) {
+  function abrirForm(titulo, campos, fila, guardar, boton) {
     $("#admDlgTitle").textContent = titulo;
+    form.querySelector('button[type="submit"]').textContent = boton || "Guardar";
     $("#admFields").innerHTML = campos.map(f => campoHTML(f, f.leer ? f.leer(fila?.[f.k]) : fila?.[f.k])).join("");
     $("#admAlert").className = "alert";
     alGuardar = async () => {
@@ -241,6 +242,73 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   const nom = (p) => [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)";
   const whatsapp = (tel) => tel ? `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(tel)}" target="_blank" rel="noopener">Contactar por WhatsApp</a>` : "";
   let items = [], listaC = [];
+  /* ---------- Responder mensajes con el formato del sitio ---------- */
+  // Arma el cuerpo del email con la misma estética que los correos de acceso (se pega en el programa de correo)
+  function mailRespuesta(m, texto) {
+    const F = "font-family:Helvetica,Arial,sans-serif;";
+    const parrafos = texto.trim().split(/\n\s*\n/).map(p => `<p style="margin:0 0 16px;${F}font-size:16px;line-height:1.6;color:#33415c;">${u.esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    const original = m.mensaje ? `<tr><td style="padding:0 36px 28px;">
+        <p style="margin:0 0 8px;${F}font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8a96a8;">Tu mensaje del ${u.fecha(m.creado, { day: "numeric", month: "long", year: "numeric" })}</p>
+        <div style="border-left:3px solid #c9a66b;padding:10px 14px;background:#fbfbf9;${F}font-size:14px;line-height:1.6;color:#5c6b80;">${u.esc(m.mensaje).replace(/\n/g, "<br>")}</div>
+      </td></tr>` : "";
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f1;">
+  <tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e3e6ea;border-radius:14px;overflow:hidden;">
+      <tr><td bgcolor="#0d1b2a" style="background-color:#0d1b2a;padding:28px 36px 26px;">
+        <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;line-height:1.1;color:#ffffff;">corredorespublicos</p>
+        <p style="margin:6px 0 0;${F}font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c9a66b;">Un espacio entre colegas</p>
+      </td></tr>
+      <tr><td style="padding:36px 36px 12px;">
+        <div style="${F}font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#c9a66b;margin-bottom:12px;">Consultas y propuestas</div>
+        <h1 style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:normal;line-height:1.2;color:#0d1b2a;">Respuesta a tu mensaje</h1>
+        ${parrafos}
+      </td></tr>
+      ${original}
+      <tr><td style="padding:20px 36px;background:#fbfbf9;border-top:1px solid #e3e6ea;">
+        <p style="margin:0;${F}font-size:13px;line-height:1.5;color:#5c6b80;">Si quer&eacute;s seguir la conversaci&oacute;n, respond&eacute; este correo.</p>
+      </td></tr>
+    </table>
+    <p style="max-width:560px;margin:18px auto 0;${F}font-size:11px;line-height:1.5;color:#8a96a8;text-align:center;">
+      corredorespublicos, un espacio de martilleros para colegas de la jurisdicci&oacute;n Z&aacute;rate&ndash;Campana.<br>
+      No es el sitio oficial del Colegio de Martilleros y Corredores P&uacute;blicos. &middot; <a href="${SITIO}" style="color:#8a96a8;">Ir al sitio</a>
+    </p>
+  </td></tr>
+</table>`;
+  }
+  // Copia con formato (para pegar en Gmail, Mail, Outlook…); si el navegador no deja, usa el método viejo
+  async function copiarConFormato(html, texto) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([texto], { type: "text/plain" }) })]);
+      return true;
+    } catch (e) {
+      const d = document.createElement("div");
+      d.contentEditable = "true"; d.style.cssText = "position:fixed;left:-9999px;top:0"; d.innerHTML = html; document.body.appendChild(d);
+      const r = document.createRange(); r.selectNodeContents(d); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      let ok = false; try { ok = document.execCommand("copy"); } catch (x) {}
+      sel.removeAllRanges(); d.remove(); return ok;
+    }
+  }
+  function responder(m) {
+    const pila = (m.nombre || "").trim().split(/\s+/)[0] || "";
+    abrirForm(`Responder a ${m.nombre || m.email}`, [
+      { k: "texto", label: "Tu respuesta", tipo: "area", rows: 9, req: true, def: `Hola ${pila}:\n\n`,
+        hint: "Se copia con el diseño del sitio y se abre tu correo: ahí pegala con Cmd+V (Ctrl+V en Windows) y envíala. <a href=\"#\" id=\"respVista\">Ver cómo queda</a>" }
+    ], null, async ({ texto }) => {
+      const html = mailRespuesta(m, texto);
+      const plano = `${texto.trim()}\n\n—\nTu mensaje:\n${m.mensaje || ""}\n\ncorredorespublicos · ${SITIO}`;
+      if (!(await copiarConFormato(html, plano))) return "No se pudo copiar. Probá de nuevo o usá otro navegador.";
+      location.href = mailto(m.email, "Re: tu mensaje a corredorespublicos", "");
+      toast("Respuesta copiada. En el correo que se abrió, pegala con Cmd+V (Ctrl+V en Windows).");
+      await A.guardar("mensajes", { id: m.id, leido: true });
+      await contadores(); vistaMensajes();
+    }, "Copiar y abrir el correo");
+    $("#respVista").onclick = (e) => {
+      e.preventDefault();
+      const w = window.open("", "_blank"); if (!w) return toast("Tu navegador bloqueó la ventana de vista previa.", "error");
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Vista previa de la respuesta</title><body style="margin:0">${mailRespuesta(m, $("#f_texto").value)}</body>`); w.document.close();
+    };
+  }
+
   // Exporta lo que se está viendo (con la búsqueda y los filtros aplicados)
   function exportarContactos() {
     bajarCSV(`contactos-${hoy()}.csv`, [["Nombre", "Origen", "Teléfono", "Email", "Matrícula", "Partido", "Etiqueta", "Notas"], ...listaC.map(x => x.fila)]);
@@ -305,7 +373,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
           <p class="adm-msg">${u.esc(m.mensaje).replace(/\n/g, "<br>")}</p>
         </div>
         <div class="adm-acc">
-          ${m.email ? `<a class="btn sm" href="${mailto(m.email, "Re: tu mensaje a corredorespublicos", `Hola ${m.nombre || ""}:\n\n\n\n—\nTu mensaje:\n${m.mensaje}`)}" data-acc="responder" data-id="${m.id}">Responder</a>` : ""}
+          ${m.email ? `<button class="btn sm" data-acc="responder" data-id="${m.id}"><svg><use href="#i-mail"/></svg>Responder</button>` : ""}
           <button class="btn sm ghost" data-acc="${m.leido ? "noleido" : "leido"}" data-id="${m.id}">${m.leido ? "Marcar no leído" : "Marcar leído"}</button>
           <button class="btn sm ghost danger" data-acc="borrarmsg" data-id="${m.id}">Borrar</button>
         </div>
@@ -376,9 +444,10 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     }
 
     // Mensajes
-    if (acc === "leido" || acc === "noleido" || acc === "responder") {
+    if (acc === "responder") { const m = mensajes.find(x => String(x.id) === id); if (m) responder(m); return; }
+    if (acc === "leido" || acc === "noleido") {
       const { error } = await A.guardar("mensajes", { id: Number(id), leido: acc !== "noleido" });
-      if (acc !== "responder" && fallo(error)) return;
+      if (fallo(error)) return;
       await contadores(); return vistaMensajes();
     }
     if (acc === "borrarmsg") {
