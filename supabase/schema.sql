@@ -250,3 +250,6 @@ grant execute on function public.agenda() to authenticated;
 --   El link de Google Meet vive en public.eventos_meet (evento_id, meet), NO en eventos. La política de lectura deja
 --   verlo sólo al administrador y a quien está inscripto en ese curso (privado.esta_inscripto); sólo el administrador
 --   lo crea, edita o borra. Quien se desinscribe deja de verlo.
+
+-- Aviso de acceso (migración perfiles_acceso_avisado): perfiles.acceso_avisado guarda cuándo la función avisar-acceso
+--   mandó el email "Tu acceso ya está habilitado" (botón Avisar de Administración → Matriculados).

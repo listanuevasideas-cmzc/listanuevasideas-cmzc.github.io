@@ -151,7 +151,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         const acciones = [];
         if (p.estado !== "aprobado") acciones.push(`<button class="btn sm" data-acc="aprobar" data-id="${p.id}">Aprobar</button>`);
         if (p.estado === "pendiente") acciones.push(`<button class="btn sm ghost" data-acc="rechazar" data-id="${p.id}">Rechazar</button>`);
-        if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al sitio corredorespublicos ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegas de corredorespublicos:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\ncorredorespublicos`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
+        if (p.estado === "aprobado" && p.email) acciones.push(`<button class="btn sm ghost" data-acc="avisar" data-id="${p.id}"><svg><use href="#i-mail"/></svg>${p.acceso_avisado ? "Avisar de nuevo" : "Avisar"}</button>`);
         if (p.estado === "aprobado" && p.rol !== "admin") acciones.push(`<select class="input perfil-sel" data-perfil="${p.id}" aria-label="Perfil de ${u.esc(nombre)}">
           <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Matriculado/a</option>
           <option value="colaborador"${p.ver_agenda ? " selected" : ""}>Colaborador</option></select>`);
@@ -160,13 +160,13 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
         return `<li class="adm-row">
           <div class="adm-main">
-            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Administrador</span>' : p.ver_agenda ? '<span class="tag sand">Colaborador</span>' : '<span class="tag">Matriculado/a</span>'} <span class="tag ${cls}">${txt}</span></div>
+            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Administrador</span>' : p.ver_agenda ? '<span class="tag sand">Colaborador</span>' : '<span class="tag">Matriculado/a</span>'} <span class="tag ${cls}">${txt}</span>${p.acceso_avisado ? ` <span class="tag ok">Avisado el ${u.fecha(p.acceso_avisado, { day: "numeric", month: "short" })}</span>` : ""}</div>
             <div class="s">Matrícula <b>${u.esc(p.matricula || "—")}</b> · ${u.esc(p.partido || "—")} · ${u.esc(p.email || "")}${p.telefono ? " · " + u.esc(p.telefono) : ""} · registrado el ${u.fecha(p.creado, { day: "numeric", month: "short", year: "numeric" })}</div>
           </div>
           <div class="adm-acc">${acciones.join("")}</div>
         </li>`;
       }).join("") || '<li class="empty">No hay matriculados/as en esta lista.</li>'}</ul></div>
-      <p class="note">Para aprobar, verificá primero que la matrícula figure en el padrón del Colegio. “Avisar” abre tu correo con un mensaje listo para enviar.</p>`;
+      <p class="note">Para aprobar, verificá primero que la matrícula figure en el padrón del Colegio. “Avisar” le manda un email desde hola@corredorespublicos.com.ar diciéndole que ya puede ingresar.</p>`;
     const inp = $("#admBuscar");
     inp.oninput = () => { busqueda = inp.value; const pos = inp.selectionStart; vistaColegiados(); const n = $("#admBuscar"); n.focus(); n.setSelectionRange(pos, pos); };
   }
@@ -353,6 +353,16 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         if (error) return "No se pudo guardar: " + error.message;
         toast("Datos guardados."); await contadores(); await mostrar(); refrescar();
       });
+    }
+    if (acc === "avisar") {
+      if (!p) return;
+      if (p.acceso_avisado && !confirm(`A ${nombreP} ya se le avisó el ${u.fecha(p.acceso_avisado, { day: "numeric", month: "long" })}. ¿Mandar el aviso de nuevo?`)) return;
+      b.disabled = true;
+      const { data, error } = await A.avisarAcceso(id);
+      b.disabled = false;
+      if (error) return toast(error.message, "error");
+      toast(`Aviso enviado a ${data?.para || nombreP}.`);
+      await contadores(); return vistaColegiados();
     }
     if (cambiosPerfil[acc]) {
       if (acc === "ocultar" && !confirm(`¿Eliminar a ${nombreP} de la agenda? Su cuenta sigue activa.`)) return;

@@ -29,7 +29,7 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
 
 Los administradores ven **Administración** al final del menú del panel. Desde ahí:
 
-- **Matriculados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
+- **Matriculados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” manda un email
   para la persona, elegir el perfil (Matriculado/a o Colaborador), quitar el acceso.
 - **Contactos**: cargar, editar y borrar contactos de la agenda. En la agenda, el botón “Eliminar” borra los manuales y saca a los registrados (su cuenta sigue). Los registrados aparecen solos.
 - **Vista previa en WhatsApp**: GitHub arma sola una página por curso (`curso/`, proceso “Vistas previas de cursos” en la pestaña Actions), cada 15 minutos aprox. En la lista de cursos dice si ya está lista; mientras tanto el link muestra la vista genérica. El título, la fecha, la modalidad y la imagen de los cursos son públicos. Si el repositorio pasa 60 días sin cambios, GitHub pausa el proceso: se reactiva desde Actions.
@@ -59,3 +59,5 @@ Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colabo
 
 - **Vocabulario (06/12/2026):** “colega” en los textos generales; “matriculado/a” donde importa la matrícula (registro, verificación, términos, Administración). En la base el rol interno sigue llamándose `colegiado` (no se ve en el sitio).
 - Las consultas ya no incluyen denuncias por ejercicio ilegal: ese trámite es del Colegio, no del sitio.
+
+- **Avisar (06/12/2026):** el botón envía desde hola@corredorespublicos.com.ar un email con el mismo estilo que el de confirmación (función `avisar-acceso`) y deja marcado “Avisado el …” en la lista; si ya se avisó, pide confirmar antes de reenviar.

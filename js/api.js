@@ -158,6 +158,13 @@
         const { error } = await sb.storage.from("cursos").upload(nombre, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
         return error ? { error } : { url: sb.storage.from("cursos").getPublicUrl(nombre).data.publicUrl };
       },
+      // Manda el email de "tu acceso ya está habilitado" desde la casilla del sitio
+      async avisarAcceso(id) {
+        const { data, error } = await sb.functions.invoke("avisar-acceso", { body: { id } });
+        if (!error) return { data };
+        const detalle = await error.context?.json?.().catch(() => null);
+        return { error: { message: detalle?.error || "No se pudo enviar." } };
+      },
       async enviarCurso(id, prueba) {
         const { data, error } = await sb.functions.invoke("enviar-curso", { body: { id, prueba } });
         if (!error) return { data };
