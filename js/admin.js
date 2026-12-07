@@ -3,11 +3,13 @@
    La seguridad real está en la base (políticas RLS): si alguien
    que no es admin intentara usar estas funciones, la base lo rechaza.
    ============================================================ */
-window.initAdmin = function ({ user, perfil, refrescar }) {
+// soloMensajes: el Colaborador usa sólo la pestaña Mensajes (ver y responder; no borrar)
+window.initAdmin = function ({ user, perfil, refrescar, soloMensajes }) {
   const $ = (s) => document.querySelector(s), u = window.NIu, A = NI.admin, cfg = window.NI_CONFIG;
   const SITIO = new URL(".", location.href).href;
   const body = $("#admBody");
-  let tab = "colegiados", filtro = "pendiente", busqueda = "";
+  let tab = soloMensajes ? "mensajes" : "colegiados", filtro = "pendiente", busqueda = "";
+  if (soloMensajes) $("#admTabs").hidden = true;
   let perfiles = [], mensajes = [], filas = [], inscripciones = [];
 
   /* ---------- Utilidades ---------- */
@@ -36,7 +38,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   }
 
   async function contadores() {
-    const [p, m] = await Promise.all([A.perfiles(), A.todas("mensajes", "creado")]);
+    const [p, m] = await Promise.all([soloMensajes ? { data: [] } : A.perfiles(), A.todas("mensajes", "creado")]);
     perfiles = p.data; mensajes = m.data;
     const pend = perfiles.filter(x => x.estado === "pendiente").length, sinLeer = mensajes.filter(x => !x.leido).length;
     badge($("#cntPend"), pend); badge($("#cntMsg"), sinLeer); badge($("#adminBadge"), pend + sinLeer);
@@ -356,12 +358,12 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
           <div class="t">${u.esc(m.nombre || "Sin nombre")} ${m.leido ? "" : '<span class="tag warn">Nuevo</span>'} <span class="tag sand">${u.esc(m.tipo || "Contacto web")}</span></div>
           <div class="s">${u.esc(m.email || "")}${m.matricula ? " · Matrícula " + u.esc(m.matricula) : ""} · ${u.fecha(m.creado, { day: "numeric", month: "short", year: "numeric" })} ${u.hora(m.creado)} h</div>
           <p class="adm-msg">${u.esc(m.mensaje).replace(/\n/g, "<br>")}</p>
-          ${m.respondido ? `<p class="adm-msg adm-resp"><b>Respondido el ${u.fecha(m.respondido, { day: "numeric", month: "short" })} ${u.hora(m.respondido)} h:</b><br>${u.esc(m.respuesta || "").replace(/\n/g, "<br>")}</p>` : ""}
+          ${m.respondido ? `<p class="adm-msg adm-resp"><b>Respondido${m.respondido_por ? " por " + u.esc(m.respondido_por) : ""} el ${u.fecha(m.respondido, { day: "numeric", month: "short" })} ${u.hora(m.respondido)} h:</b><br>${u.esc(m.respuesta || "").replace(/\n/g, "<br>")}</p>` : ""}
         </div>
         <div class="adm-acc">
           ${m.email ? `<button class="btn sm" data-acc="responder" data-id="${m.id}"><svg><use href="#i-mail"/></svg>${m.respondido ? "Responder de nuevo" : "Responder"}</button>` : ""}
           <button class="btn sm ghost" data-acc="${m.leido ? "noleido" : "leido"}" data-id="${m.id}">${m.leido ? "Marcar no leído" : "Marcar leído"}</button>
-          <button class="btn sm ghost danger" data-acc="borrarmsg" data-id="${m.id}">Borrar</button>
+          ${soloMensajes ? "" : `<button class="btn sm ghost danger" data-acc="borrarmsg" data-id="${m.id}">Borrar</button>`}
         </div>
       </li>`).join("") || '<li class="empty">No hay mensajes.</li>'}</ul></div>`;
   }

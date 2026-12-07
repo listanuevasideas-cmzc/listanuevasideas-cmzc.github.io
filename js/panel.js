@@ -49,7 +49,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (conAgenda) { views.push("agenda"); document.querySelectorAll("[data-agenda]").forEach(el => el.hidden = false); }
   // El administrador aprueba desde Administración; el Colaborador, desde "Registros pendientes"
   const esColab = !esAdmin && p.ver_agenda === true;
-  if (esColab) { views.push("solicitudes"); document.querySelectorAll("[data-colab]").forEach(el => el.hidden = false); }
+  if (esColab) {
+    views.push("solicitudes", "admin"); document.querySelectorAll("[data-colab]").forEach(el => el.hidden = false);
+    // El Colaborador también ve y responde los mensajes: usa la sección de Administración sólo con Mensajes
+    document.querySelectorAll("[data-admin]").forEach(el => el.hidden = false);
+    $("#navAdmTxt").textContent = "Mensajes";
+    $("#v-admin .view-head").innerHTML = "<h1>Mensajes</h1><p>Lo que llega del formulario de contacto y de Consultas y propuestas. Las respuestas salen desde hola@corredorespublicos.com.ar.</p>";
+  }
   const side = $("#sidebar"), scrim = $("#scrim");
   const closeSide = () => { side.classList.remove("open"); scrim.classList.remove("show"); };
   $("#openSide").onclick = () => { side.classList.add("open"); scrim.classList.add("show"); };
@@ -197,7 +203,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderCurso();
   };
   await Promise.all([cargarContenido(), cargarAgenda(), cargarSolicitudes()]);
-  if (esAdmin && window.initAdmin) refrescarAdmin = window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
+  if ((esAdmin || esColab) && window.initAdmin) refrescarAdmin = window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]), soloMensajes: !esAdmin });
 
   // Recién ahora que hay datos: dibujar el curso y, si se llegó por un link de invitación, abrirlo
   alRutear = () => { renderCurso(); if (location.hash === "#solicitudes") cargarSolicitudes(); };

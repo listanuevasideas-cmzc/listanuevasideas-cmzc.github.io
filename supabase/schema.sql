@@ -259,3 +259,7 @@ grant execute on function public.agenda() to authenticated;
 
 -- Respuestas desde el sitio (migración mensajes_respuesta): mensajes.respuesta y mensajes.respondido guardan la última
 --   respuesta que envió la función responder-mensaje (desde hola@, con el diseño de los correos de acceso).
+
+-- Colaborador y mensajes (migración colaborador_lee_y_responde_mensajes): políticas "colaborador lee mensajes" y
+--   "colaborador actualiza mensajes" (privado.es_colaborador()); el disparador privado.proteger_mensaje deja que un no
+--   administrador cambie sólo "leido". No puede borrar. mensajes.respondido_por guarda quién envió la última respuesta.

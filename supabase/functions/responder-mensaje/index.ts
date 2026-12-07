@@ -1,5 +1,5 @@
 // Envía la respuesta a un mensaje (contacto o consultas) desde la casilla del sitio, con el diseño de los correos de acceso.
-// Sólo la puede usar el administrador. Pedido: { id: <mensaje>, texto: "..." }.
+// La pueden usar el administrador y los Colaboradores. Pedido: { id: <mensaje>, texto: "..." }.
 // Usa los secretos SMTP_HOST, SMTP_PORT, SMTP_USER y SMTP_PASS (los mismos que las otras funciones de correo).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import nodemailer from "npm:nodemailer@6.9.14";
@@ -22,8 +22,10 @@ Deno.serve(async (req) => {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: auth } = await sb.auth.getUser(token);
   if (!auth?.user) return resp({ error: "Sesión vencida. Volvé a ingresar." }, 401);
-  const { data: yo } = await sb.from("perfiles").select("rol, estado").eq("id", auth.user.id).single();
-  if (yo?.rol !== "admin" || yo?.estado !== "aprobado") return resp({ error: "Sólo el administrador puede responder." }, 403);
+  const { data: yo } = await sb.from("perfiles").select("nombre, apellido, rol, estado, ver_agenda").eq("id", auth.user.id).single();
+  const puede = yo?.estado === "aprobado" && (yo.rol === "admin" || yo.ver_agenda === true);
+  if (!puede) return resp({ error: "Sólo el administrador y los colaboradores pueden responder." }, 403);
+  const quien = [yo.nombre, yo.apellido].filter(Boolean).join(" ") || auth.user.email;
 
   const user = Deno.env.get("SMTP_USER"), pass = Deno.env.get("SMTP_PASS");
   if (!user || !pass) return resp({ error: "Falta configurar el correo (secretos SMTP)." }, 503);
@@ -90,6 +92,6 @@ Deno.serve(async (req) => {
     console.error("no se pudo enviar", (err as Error).message);
     return resp({ error: "No se pudo enviar la respuesta. Probá de nuevo en un rato." }, 502);
   }
-  await sb.from("mensajes").update({ leido: true, respuesta: cuerpo, respondido: new Date().toISOString() }).eq("id", id);
+  await sb.from("mensajes").update({ leido: true, respuesta: cuerpo, respondido: new Date().toISOString(), respondido_por: quien }).eq("id", id);
   return resp({ ok: true, para });
 });
