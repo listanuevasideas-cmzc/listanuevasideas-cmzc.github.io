@@ -166,7 +166,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
           <div class="adm-acc">${acciones.join("")}</div>
         </li>`;
       }).join("") || '<li class="empty">No hay matriculados/as en esta lista.</li>'}</ul></div>
-      <p class="note">Para aprobar, verificá primero que la matrícula figure en el padrón del Colegio. “Avisar” le manda un email desde hola@corredorespublicos.com.ar diciéndole que ya puede ingresar.</p>`;
+      <p class="note">Para aprobar, verificá primero que la matrícula figure en el padrón del Colegio. Al aprobar, la persona recibe sola un email desde hola@corredorespublicos.com.ar diciéndole que ya puede ingresar. “Avisar” sirve para reenviarlo.</p>`;
     const inp = $("#admBuscar");
     inp.oninput = () => { busqueda = inp.value; const pos = inp.selectionStart; vistaColegiados(); const n = $("#admBuscar"); n.focus(); n.setSelectionRange(pos, pos); };
   }
@@ -335,7 +335,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const p = perfiles.find(x => x.id === id);
     const nombreP = p ? [p.nombre, p.apellido].filter(Boolean).join(" ") : "";
     const cambiosPerfil = {
-      aprobar: [{ estado: "aprobado" }, `${nombreP} aprobado/a. Tocá “Avisar” para mandarle el email.`],
+      aprobar: [{ estado: "aprobado" }, `${nombreP} aprobado/a. Le llega solo un email avisándole que ya puede ingresar.`],
       rechazar: [{ estado: "rechazado" }, `${nombreP} rechazado/a.`],
       mostrar: [{ oculto_agenda: false }, `${nombreP} volvió a la agenda.`],
       ocultar: [{ oculto_agenda: true }, `${nombreP} salió de la agenda.`],

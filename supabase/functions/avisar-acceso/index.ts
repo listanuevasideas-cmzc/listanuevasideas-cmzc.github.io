@@ -1,5 +1,9 @@
-// Avisa por email a un matriculado/a que su acceso ya está habilitado. Sólo la puede usar el administrador.
+// Avisa por email a un matriculado/a que su acceso ya está habilitado.
 // Pedido: { id: <uuid del perfil> }. Sale desde la casilla del sitio con el mismo estilo que el mail de confirmación.
+// Dos formas de uso:
+//  - Automática: un disparador de la base la llama cuando alguien pasa a "aprobado". Sin sesión; sólo envía si la
+//    persona está aprobada y todavía no se le avisó (se "reclama" con acceso_avisado, así nunca se manda dos veces).
+//  - Manual: el botón Avisar del administrador (con su sesión), que sirve también para reenviar.
 // Usa los secretos SMTP_HOST, SMTP_PORT, SMTP_USER y SMTP_PASS (los mismos que enviar-curso y aviso-mensaje).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import nodemailer from "npm:nodemailer@6.9.14";
@@ -18,21 +22,34 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']|[^\x00-\x7f]/gu, (c
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
+  // ¿Lo pide el administrador desde el panel? (si no, es el aviso automático)
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: auth } = await sb.auth.getUser(token);
-  if (!auth?.user) return resp({ error: "Sesión vencida. Volvé a ingresar." }, 401);
-  const { data: yo } = await sb.from("perfiles").select("rol, estado").eq("id", auth.user.id).single();
-  if (yo?.rol !== "admin" || yo?.estado !== "aprobado") return resp({ error: "Sólo el administrador puede avisar." }, 403);
+  let esAdmin = false;
+  if (token) {
+    const { data: auth } = await sb.auth.getUser(token);
+    if (auth?.user) {
+      const { data: yo } = await sb.from("perfiles").select("rol, estado").eq("id", auth.user.id).single();
+      esAdmin = yo?.rol === "admin" && yo?.estado === "aprobado";
+    }
+  }
 
   const user = Deno.env.get("SMTP_USER"), pass = Deno.env.get("SMTP_PASS");
   if (!user || !pass) return resp({ error: "Falta configurar el correo (secretos SMTP)." }, 503);
 
   const { id } = await req.json().catch(() => ({}));
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return resp({ error: "Pedido inválido." }, 400);
-  const { data: p } = await sb.from("perfiles").select("nombre, email, estado").eq("id", id).maybeSingle();
-  if (!p) return resp({ error: "No se encontró a la persona." }, 404);
-  if (p.estado !== "aprobado") return resp({ error: "Primero hay que aprobar el registro." }, 400);
-  if (!p.email) return resp({ error: "Esa persona no tiene email cargado." }, 400);
+  let p: { nombre: string | null; email: string | null; estado?: string } | null;
+  if (esAdmin) {
+    ({ data: p } = await sb.from("perfiles").select("nombre, email, estado").eq("id", id).maybeSingle());
+    if (!p) return resp({ error: "No se encontró a la persona." }, 404);
+    if (p.estado !== "aprobado") return resp({ error: "Primero hay que aprobar el registro." }, 400);
+    if (!p.email) return resp({ error: "Esa persona no tiene email cargado." }, 400);
+  } else {
+    // Automático: se reclama el aviso marcándolo; si ya estaba marcado, no hay nada que mandar
+    ({ data: p } = await sb.from("perfiles").update({ acceso_avisado: new Date().toISOString() })
+      .eq("id", id).eq("estado", "aprobado").is("acceso_avisado", null).not("email", "is", null).select("nombre, email").maybeSingle());
+    if (!p) return resp({ ok: false, estado: "nada para avisar" });
+  }
 
   const link = `${SITIO}acceso.html`;
   const saludo = p.nombre ? `Hola ${esc(p.nombre)}:` : "Hola:";
@@ -82,15 +99,16 @@ Deno.serve(async (req) => {
   try {
     await nodemailer.createTransport({ host: Deno.env.get("SMTP_HOST") ?? "smtp.gmail.com", port: puerto, secure: puerto === 465, auth: { user, pass } }).sendMail({
       from: { name: "Corredores Publicos", address: user },
-      to: p.email,
+      to: p.email!,
       replyTo: user,
       subject: "Tu acceso ya está habilitado · corredorespublicos",
       html, text,
     });
   } catch (err) {
     console.error("no se pudo enviar", (err as Error).message);
+    if (!esAdmin) await sb.from("perfiles").update({ acceso_avisado: null }).eq("id", id); // queda pendiente
     return resp({ error: "No se pudo enviar el correo. Probá de nuevo en un rato." }, 502);
   }
-  await sb.from("perfiles").update({ acceso_avisado: new Date().toISOString() }).eq("id", id);
+  if (esAdmin) await sb.from("perfiles").update({ acceso_avisado: new Date().toISOString() }).eq("id", id);
   return resp({ ok: true, para: p.email });
 });

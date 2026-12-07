@@ -60,4 +60,4 @@ Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colabo
 - **Vocabulario (06/12/2026):** “colega” en los textos generales; “matriculado/a” donde importa la matrícula (registro, verificación, términos, Administración). En la base el rol interno sigue llamándose `colegiado` (no se ve en el sitio).
 - Las consultas ya no incluyen denuncias por ejercicio ilegal: ese trámite es del Colegio, no del sitio.
 
-- **Avisar (06/12/2026):** el botón envía desde hola@corredorespublicos.com.ar un email con el mismo estilo que el de confirmación (función `avisar-acceso`) y deja marcado “Avisado el …” en la lista; si ya se avisó, pide confirmar antes de reenviar.
+- **Aviso al aprobar (06/12/2026):** cuando alguien pasa a aprobado (lo apruebe el administrador o un colaborador) recibe solo el email “Tu acceso ya está habilitado”, una única vez por aprobación. El botón **Avisar** queda para reenviarlo y envía desde hola@corredorespublicos.com.ar un email con el mismo estilo que el de confirmación (función `avisar-acceso`) y deja marcado “Avisado el …” en la lista; si ya se avisó, pide confirmar antes de reenviar.

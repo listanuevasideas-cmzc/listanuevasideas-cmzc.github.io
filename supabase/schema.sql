@@ -253,3 +253,6 @@ grant execute on function public.agenda() to authenticated;
 
 -- Aviso de acceso (migración perfiles_acceso_avisado): perfiles.acceso_avisado guarda cuándo la función avisar-acceso
 --   mandó el email "Tu acceso ya está habilitado" (botón Avisar de Administración → Matriculados).
+-- Aviso automático (migración aviso_automatico_al_aprobar): el disparador avisar_aprobado, al pasar estado a 'aprobado'
+--   (lo apruebe el administrador o un colaborador), limpia acceso_avisado y llama a la función avisar-acceso por pg_net;
+--   la función "reclama" el aviso para no mandarlo dos veces.
