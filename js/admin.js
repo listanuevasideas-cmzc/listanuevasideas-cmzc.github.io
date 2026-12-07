@@ -242,8 +242,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   const nom = (p) => [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)";
   const whatsapp = (tel) => tel ? `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(tel)}" target="_blank" rel="noopener">Contactar por WhatsApp</a>` : "";
   let items = [], listaC = [];
-  /* ---------- Responder mensajes con el formato del sitio ---------- */
-  // Arma el cuerpo del email con la misma estética que los correos de acceso (se pega en el programa de correo)
+  /* ---------- Responder mensajes desde el sitio ---------- */
+  // Vista previa del email (la función responder-mensaje arma el mismo diseño al enviarlo)
   function mailRespuesta(m, texto) {
     const F = "font-family:Helvetica,Arial,sans-serif;";
     const parrafos = texto.trim().split(/\n\s*\n/).map(p => `<p style="margin:0 0 16px;${F}font-size:16px;line-height:1.6;color:#33415c;">${u.esc(p).replace(/\n/g, "<br>")}</p>`).join("");
@@ -275,33 +275,18 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   </td></tr>
 </table>`;
   }
-  // Copia con formato (para pegar en Gmail, Mail, Outlook…); si el navegador no deja, usa el método viejo
-  async function copiarConFormato(html, texto) {
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([texto], { type: "text/plain" }) })]);
-      return true;
-    } catch (e) {
-      const d = document.createElement("div");
-      d.contentEditable = "true"; d.style.cssText = "position:fixed;left:-9999px;top:0"; d.innerHTML = html; document.body.appendChild(d);
-      const r = document.createRange(); r.selectNodeContents(d); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      let ok = false; try { ok = document.execCommand("copy"); } catch (x) {}
-      sel.removeAllRanges(); d.remove(); return ok;
-    }
-  }
   function responder(m) {
     const pila = (m.nombre || "").trim().split(/\s+/)[0] || "";
     abrirForm(`Responder a ${m.nombre || m.email}`, [
       { k: "texto", label: "Tu respuesta", tipo: "area", rows: 9, req: true, def: `Hola ${pila}:\n\n`,
-        hint: "Se copia con el diseño del sitio y se abre tu correo: ahí pegala con Cmd+V (Ctrl+V en Windows) y envíala. <a href=\"#\" id=\"respVista\">Ver cómo queda</a>" }
+        hint: `Se envía a ${u.esc(m.email)} desde hola@corredorespublicos.com.ar, con el diseño del sitio y tu mensaje original citado. <a href="#" id="respVista">Ver cómo queda</a>` }
     ], null, async ({ texto }) => {
-      const html = mailRespuesta(m, texto);
-      const plano = `${texto.trim()}\n\n—\nTu mensaje:\n${m.mensaje || ""}\n\ncorredorespublicos · ${SITIO}`;
-      if (!(await copiarConFormato(html, plano))) return "No se pudo copiar. Probá de nuevo o usá otro navegador.";
-      location.href = mailto(m.email, "Re: tu mensaje a corredorespublicos", "");
-      toast("Respuesta copiada. En el correo que se abrió, pegala con Cmd+V (Ctrl+V en Windows).");
-      await A.guardar("mensajes", { id: m.id, leido: true });
+      if (texto.trim().length > 5000) return "La respuesta es demasiado larga (máximo 5000 caracteres).";
+      const { data, error } = await A.responderMensaje(m.id, texto);
+      if (error) return error.message;
+      toast(`Respuesta enviada a ${data?.para || m.email}.`);
       await contadores(); vistaMensajes();
-    }, "Copiar y abrir el correo");
+    }, "Enviar respuesta");
     $("#respVista").onclick = (e) => {
       e.preventDefault();
       const w = window.open("", "_blank"); if (!w) return toast("Tu navegador bloqueó la ventana de vista previa.", "error");
@@ -371,9 +356,10 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
           <div class="t">${u.esc(m.nombre || "Sin nombre")} ${m.leido ? "" : '<span class="tag warn">Nuevo</span>'} <span class="tag sand">${u.esc(m.tipo || "Contacto web")}</span></div>
           <div class="s">${u.esc(m.email || "")}${m.matricula ? " · Matrícula " + u.esc(m.matricula) : ""} · ${u.fecha(m.creado, { day: "numeric", month: "short", year: "numeric" })} ${u.hora(m.creado)} h</div>
           <p class="adm-msg">${u.esc(m.mensaje).replace(/\n/g, "<br>")}</p>
+          ${m.respondido ? `<p class="adm-msg adm-resp"><b>Respondido el ${u.fecha(m.respondido, { day: "numeric", month: "short" })} ${u.hora(m.respondido)} h:</b><br>${u.esc(m.respuesta || "").replace(/\n/g, "<br>")}</p>` : ""}
         </div>
         <div class="adm-acc">
-          ${m.email ? `<button class="btn sm" data-acc="responder" data-id="${m.id}"><svg><use href="#i-mail"/></svg>Responder</button>` : ""}
+          ${m.email ? `<button class="btn sm" data-acc="responder" data-id="${m.id}"><svg><use href="#i-mail"/></svg>${m.respondido ? "Responder de nuevo" : "Responder"}</button>` : ""}
           <button class="btn sm ghost" data-acc="${m.leido ? "noleido" : "leido"}" data-id="${m.id}">${m.leido ? "Marcar no leído" : "Marcar leído"}</button>
           <button class="btn sm ghost danger" data-acc="borrarmsg" data-id="${m.id}">Borrar</button>
         </div>

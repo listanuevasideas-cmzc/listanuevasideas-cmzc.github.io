@@ -64,4 +64,4 @@ Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colabo
 
 - **Pedidos de aprobación (06/12/2026):** la lista de “Registros pendientes” del Colaborador y el aviso de pendientes del administrador se actualizan solos (cada minuto, al volver a la pestaña y al entrar a la sección); antes sólo se leían al abrir el panel.
 
-- **Responder mensajes (07/12/2026):** Administración → Mensajes → Responder abre un cuadro para escribir la respuesta; “Copiar y abrir el correo” la copia con el diseño del sitio (como los correos de acceso, con el mensaje original citado) y abre el programa de correo con destinatario y asunto: ahí se pega con Cmd+V. “Ver cómo queda” muestra la vista previa. Sale desde la cuenta de correo que use ese programa.
+- **Responder mensajes (07/12/2026):** Administración → Mensajes → Responder abre un cuadro para escribir; “Enviar respuesta” la manda desde hola@corredorespublicos.com.ar con el diseño del sitio y el mensaje original citado (función `responder-mensaje`). La respuesta queda guardada debajo del mensaje (“Respondido el …”). “Ver cómo queda” muestra la vista previa.

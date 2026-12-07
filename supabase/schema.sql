@@ -256,3 +256,6 @@ grant execute on function public.agenda() to authenticated;
 -- Aviso automático (migración aviso_automatico_al_aprobar): el disparador avisar_aprobado, al pasar estado a 'aprobado'
 --   (lo apruebe el administrador o un colaborador), limpia acceso_avisado y llama a la función avisar-acceso por pg_net;
 --   la función "reclama" el aviso para no mandarlo dos veces.
+
+-- Respuestas desde el sitio (migración mensajes_respuesta): mensajes.respuesta y mensajes.respondido guardan la última
+--   respuesta que envió la función responder-mensaje (desde hola@, con el diseño de los correos de acceso).

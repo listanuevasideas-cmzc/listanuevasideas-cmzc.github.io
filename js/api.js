@@ -165,6 +165,13 @@
         const detalle = await error.context?.json?.().catch(() => null);
         return { error: { message: detalle?.error || "No se pudo enviar." } };
       },
+      // Envía la respuesta a un mensaje desde la casilla del sitio
+      async responderMensaje(id, texto) {
+        const { data, error } = await sb.functions.invoke("responder-mensaje", { body: { id, texto } });
+        if (!error) return { data };
+        const detalle = await error.context?.json?.().catch(() => null);
+        return { error: { message: detalle?.error || "No se pudo enviar." } };
+      },
       async enviarCurso(id, prueba) {
         const { data, error } = await sb.functions.invoke("enviar-curso", { body: { id, prueba } });
         if (!error) return { data };

@@ -503,3 +503,6 @@ details.mas > .form { margin-top: 14px; }
   .topbar .top-logout span { display: none; }
   .auth-main { padding-left: 14px; padding-right: 14px; }
 }
+
+/* Mensajes: respuesta enviada desde el sitio */
+.adm-resp { border-left: 3px solid var(--sand); padding-left: 12px; color: var(--ink-2); }
