@@ -219,7 +219,7 @@ returns table (origen text, id bigint, nombre text, telefono text, email text, m
 language sql stable security definer set search_path = public as $$
   select * from (
     select 'registrado'::text, null::bigint, trim(p.nombre || ' ' || p.apellido), p.telefono, p.email, p.matricula, p.partido,
-           case when p.estado = 'pendiente' then 'Pendiente de verificación' else 'Colegiado' end, null::text
+           case when p.estado = 'pendiente' then 'Pendiente de verificación' else 'Matriculado/a' end, null::text
       from perfiles p where p.estado <> 'rechazado' and privado.puede_agenda()
     union all
     select 'manual'::text, c.id, c.nombre, c.telefono, c.email, null, null, c.etiqueta, c.notas

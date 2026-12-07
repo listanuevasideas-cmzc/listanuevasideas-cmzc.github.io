@@ -151,21 +151,21 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         const acciones = [];
         if (p.estado !== "aprobado") acciones.push(`<button class="btn sm" data-acc="aprobar" data-id="${p.id}">Aprobar</button>`);
         if (p.estado === "pendiente") acciones.push(`<button class="btn sm ghost" data-acc="rechazar" data-id="${p.id}">Rechazar</button>`);
-        if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al sitio corredorespublicos ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegiados de corredorespublicos:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\ncorredorespublicos`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
+        if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al sitio corredorespublicos ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegas de corredorespublicos:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\ncorredorespublicos`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
         if (p.estado === "aprobado" && p.rol !== "admin") acciones.push(`<select class="input perfil-sel" data-perfil="${p.id}" aria-label="Perfil de ${u.esc(nombre)}">
-          <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Colegiado</option>
+          <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Matriculado/a</option>
           <option value="colaborador"${p.ver_agenda ? " selected" : ""}>Colaborador</option></select>`);
         acciones.push(`<button class="btn sm ghost" data-acc="editarperfil" data-id="${p.id}">Editar datos</button>`);
         if (p.oculto_agenda) acciones.push(`<button class="btn sm ghost" data-acc="mostrar" data-id="${p.id}">Volver a la agenda</button>`);
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
         return `<li class="adm-row">
           <div class="adm-main">
-            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Administrador</span>' : p.ver_agenda ? '<span class="tag sand">Colaborador</span>' : '<span class="tag">Colegiado</span>'} <span class="tag ${cls}">${txt}</span></div>
+            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Administrador</span>' : p.ver_agenda ? '<span class="tag sand">Colaborador</span>' : '<span class="tag">Matriculado/a</span>'} <span class="tag ${cls}">${txt}</span></div>
             <div class="s">Matrícula <b>${u.esc(p.matricula || "—")}</b> · ${u.esc(p.partido || "—")} · ${u.esc(p.email || "")}${p.telefono ? " · " + u.esc(p.telefono) : ""} · registrado el ${u.fecha(p.creado, { day: "numeric", month: "short", year: "numeric" })}</div>
           </div>
           <div class="adm-acc">${acciones.join("")}</div>
         </li>`;
-      }).join("") || '<li class="empty">No hay colegiados en esta lista.</li>'}</ul></div>
+      }).join("") || '<li class="empty">No hay matriculados/as en esta lista.</li>'}</ul></div>
       <p class="note">Para aprobar, verificá primero que la matrícula figure en el padrón del Colegio. “Avisar” abre tu correo con un mensaje listo para enviar.</p>`;
     const inp = $("#admBuscar");
     inp.oninput = () => { busqueda = inp.value; const pos = inp.selectionStart; vistaColegiados(); const n = $("#admBuscar"); n.focus(); n.setSelectionRange(pos, pos); };
@@ -342,7 +342,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`]
     };
     if (acc === "editarperfil") {
-      return abrirForm("Editar datos del colegiado", [
+      return abrirForm("Editar datos del matriculado/a", [
         { k: "nombre", label: "Nombre", req: true },
         { k: "apellido", label: "Apellido", req: true },
         { k: "matricula", label: "Matrícula", req: true },
@@ -390,12 +390,12 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       }
       if (acc === "prueba" || acc === "enviar") {
         const prueba = acc === "prueba", n = perfiles.filter(p => p.estado === "aprobado" && p.email).length;
-        if (!prueba && !confirm(`¿Enviar “${ev.titulo}” por email a los ${n} colegiados aprobados?${ev.enviado ? "\n\nOjo: este curso ya se envió antes." : ""}`)) return;
+        if (!prueba && !confirm(`¿Enviar “${ev.titulo}” por email a los ${n} colegas aprobados?${ev.enviado ? "\n\nOjo: este curso ya se envió antes." : ""}`)) return;
         b.disabled = true;
         const { data, error } = await A.enviarCurso(ev.id, prueba);
         b.disabled = false;
         if (error) return toast(error.message, "error");
-        toast(prueba ? "Te mandamos la prueba a tu email." : `Enviado a ${data.enviados} colegiados.`);
+        toast(prueba ? "Te mandamos la prueba a tu email." : `Enviado a ${data.enviados} colegas.`);
         if (!prueba) await mostrar();
         return;
       }
@@ -420,7 +420,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     }
   });
 
-  /* ---------- Perfil: Colegiado o Colaborador (el administrador es único y no se asigna) ---------- */
+  /* ---------- Perfil: Matriculado/a o Colaborador (el administrador es único y no se asigna) ---------- */
   body.addEventListener("change", async (e) => {
     const sel = e.target.closest("[data-perfil]"); if (!sel) return;
     const p = perfiles.find(x => x.id === sel.dataset.perfil); if (!p) return;
@@ -429,7 +429,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     sel.disabled = true;
     const { error } = await A.setPerfil(p.id, { ver_agenda: colab });
     if (fallo(error)) { sel.disabled = false; sel.value = colab ? "colegiado" : "colaborador"; return; }
-    toast(`${nombre} ahora es ${colab ? "Colaborador" : "Colegiado"}.`);
+    toast(`${nombre} ahora es ${colab ? "Colaborador" : "Matriculado/a"}.`);
     await contadores(); vistaColegiados();
   });
 

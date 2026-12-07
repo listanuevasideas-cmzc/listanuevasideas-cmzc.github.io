@@ -1,8 +1,8 @@
-# Colegio Activo (antes “Nuevas Ideas · Espacio Colegiados”)
+# corredorespublicos (antes “Colegio Activo” y “Nuevas Ideas · Espacio Colegiados”)
 
 Desde el 06/12/2026 la marca es **corredorespublicos** (lema “Un espacio entre colegas”; antes “Colegio Activo”). La dirección es corredorespublicos.com.ar desde el 05/12/2026. El sitio es de un grupo de martilleros. El vínculo con la lista Nuevas Ideas es sólo sutil (“nuevas ideas” en la portada y el pie): no nombrarla de forma directa ni publicar fotos de sus integrantes. Dominio: corredorespublicos.com.ar (DNS en DonWeb). colegioactivo.com.ar ya no apunta al sitio.
 
-Sitio nuevo para los colegiados de la jurisdicción Zárate–Campana. Parte pública y área privada con registro.
+Sitio nuevo para los colegas de la jurisdicción Zárate–Campana. Parte pública y área privada con registro.
 El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se tocó.
 
 ## Archivos
@@ -12,7 +12,7 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
 | `index.html` | Página pública: compromisos, herramientas, representantes, contacto |
 | `acceso.html` | Ingreso y registro (nombre, matrícula, partido, email, contraseña) |
 | `panel.html` | Área privada: reservas y contratos, calculadoras, capacitaciones, consultas, perfil |
-| `documentos/` | Reserva, contrato de alquiler y boleto (sólo colegiados aprobados). Copia de "Reservas template" |
+| `documentos/` | Reserva, contrato de alquiler y boleto (sólo usuarios aprobados). Copia de "Reservas template" |
 | `js/config.js` | **Lo único que hay que editar a mano**: claves de Supabase, contacto, representantes, equipo |
 | `js/api.js` | Registro/login y lectura de datos (Supabase o modo demostración) |
 | `supabase/schema.sql` | Tablas y permisos de la base de datos |
@@ -29,30 +29,33 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
 
 Los administradores ven **Administración** al final del menú del panel. Desde ahí:
 
-- **Colegiados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
-  para el colegiado, elegir el perfil (Colegiado o Colaborador), quitar el acceso.
+- **Matriculados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
+  para la persona, elegir el perfil (Matriculado/a o Colaborador), quitar el acceso.
 - **Contactos**: cargar, editar y borrar contactos de la agenda. En la agenda, el botón “Eliminar” borra los manuales y saca a los registrados (su cuenta sigue). Los registrados aparecen solos.
 - **Vista previa en WhatsApp**: GitHub arma sola una página por curso (`curso/`, proceso “Vistas previas de cursos” en la pestaña Actions), cada 15 minutos aprox. En la lista de cursos dice si ya está lista; mientras tanto el link muestra la vista genérica. El título, la fecha, la modalidad y la imagen de los cursos son públicos. Si el repositorio pasa 60 días sin cambios, GitHub pausa el proceso: se reactiva desde Actions.
-- **Colegiados → Editar datos**: corrige nombre, apellido, matrícula, partido y celular (sólo el administrador puede cambiar nombre y matrícula; si es la propia cuenta, el nombre del menú se actualiza al recargar).
-- **Capacitaciones**: título, fecha, hora, modalidad, costo, encabezado e imagen (opcional). Los colegiados aprobados se anotan desde el panel. En cada curso: **Inscriptos** (con planilla para descargar, recordatorio por WhatsApp a cada anotado e invitación a quienes todavía no se anotaron), **Enviarme una prueba**, **Enviar por email** (a todos los aprobados, con botón “Inscribirme”) y **Copiar link** (para WhatsApp).
-- **Mensajes**: lo que llega del formulario de contacto y de “Consultas y denuncias”; responder, marcar leído, borrar.
+- **Matriculados → Editar datos**: corrige nombre, apellido, matrícula, partido y celular (sólo el administrador puede cambiar nombre y matrícula; si es la propia cuenta, el nombre del menú se actualiza al recargar).
+- **Capacitaciones**: título, fecha, hora, modalidad, costo, encabezado e imagen (opcional). Los usuarios aprobados se anotan desde el panel. En cada curso: **Inscriptos** (con planilla para descargar, recordatorio por WhatsApp a cada anotado e invitación a quienes todavía no se anotaron), **Enviarme una prueba**, **Enviar por email** (a todos los aprobados, con botón “Inscribirme”) y **Copiar link** (para WhatsApp).
+- **Mensajes**: lo que llega del formulario de contacto y de “Consultas y propuestas”; responder, marcar leído, borrar.
 
 Todo eso también se puede hacer desde Supabase → Table Editor (tablas `perfiles`, `eventos`, `mensajes`).
 
 ## Ideas para sumar al área privada
 
 - Base de inquilinos con incumplimientos (antes, revisión legal por Ley 25.326 de datos personales).
-- Red inmobiliaria / bolsa de propiedades compartidas entre colegiados.
+- Red inmobiliaria / bolsa de propiedades compartidas entre colegas.
 - Índices de actualización (ICL/IPC) cargados automáticamente.
 - Trámites del Colegio en línea y estado de cuenta.
 
 ## Aviso de mensajes por email
 
-Cada mensaje (formulario de contacto y "Consultas y denuncias") se reenvía por email con la función `aviso-mensaje`.
+Cada mensaje (formulario de contacto y "Consultas y propuestas") se reenvía por email con la función `aviso-mensaje`.
 Necesita tres secretos en Supabase → Edge Functions → Secrets: `SMTP_USER` (Gmail de la lista),
 `SMTP_PASS` (contraseña de aplicación) y `AVISO_PARA` (quién recibe; varios separados por coma).
 
-Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un colegiado, ve la agenda de contactos y aprueba o rechaza registros pendientes; en la base es `ver_agenda`) y **Colegiado**.
+Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un matriculado/a, ve la agenda de contactos y aprueba o rechaza registros pendientes; en la base es `ver_agenda`) y **Matriculado/a**.
 
 - **Cursos virtuales (06/12/2026):** todos son por Google Meet. Cada curso lleva su link de Meet (obligatorio al cargarlo; Administración → Capacitaciones → Editar). Sólo lo ven el administrador y los inscriptos de ese curso: la base (tabla `eventos_meet`) no se lo entrega a nadie más, ni siquiera consultándola directamente. Aparece en el detalle del curso y en el recordatorio por WhatsApp.
 - **Exportar contactos:** Administración → Contactos → “Exportar (N)” baja un CSV con lo que se está viendo (respeta la búsqueda y los filtros).
+
+- **Vocabulario (06/12/2026):** “colega” en los textos generales; “matriculado/a” donde importa la matrícula (registro, verificación, términos, Administración). En la base el rol interno sigue llamándose `colegiado` (no se ve en el sitio).
+- Las consultas ya no incluyen denuncias por ejercicio ilegal: ese trámite es del Colegio, no del sitio.

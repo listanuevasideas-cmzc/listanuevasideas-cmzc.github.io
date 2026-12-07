@@ -10,4 +10,4 @@ copiar el asunto y pegar el HTML completo en el editor de cada plantilla.
 | `3-cambio-email.html` | Change email address | Confirmá tu nuevo email · corredorespublicos |
 
 Importante: el correo gratuito de Supabase sólo envía a miembros del equipo de la organización.
-Para que les llegue a todos los colegiados hay que configurar un SMTP propio (Authentication → Emails → SMTP Settings).
+Para que les llegue a todos los colegas hay que configurar un SMTP propio (Authentication → Emails → SMTP Settings).

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261206c">
+  <link rel="stylesheet" href="css/styles.css?v=20261206d">
 </head>
 <body>
 <p class="no-oficial">Espacio independiente entre colegas. <b>No es el sitio oficial del Colegio</b> de Martilleros y Corredores Públicos.</p>
@@ -20,7 +20,7 @@
     <div class="ring" aria-hidden="true"></div>
     <a href="index.html" class="brand brand-full" aria-label="corredorespublicos, inicio"><img class="brand-logo" src="img/logo-claro.png" alt="corredorespublicos" width="896" height="236"></a>
     <div>
-      <span class="eyebrow">Área colegiados</span>
+      <span class="eyebrow">Área de colegas</span>
       <h2>Todo lo que necesitás, en un solo lugar.</h2>
       <ul>
         <li><svg><use href="#i-check"/></svg>Reservas y contratos</li>
@@ -28,7 +28,7 @@
         <li><svg><use href="#i-check"/></svg>Agenda de capacitaciones sin costo</li>
       </ul>
     </div>
-    <p style="font-size:.82rem;margin:0;color:#6d7f99">Acceso exclusivo para colegiados de la jurisdicción Zárate–Campana.</p>
+    <p style="font-size:.82rem;margin:0;color:#6d7f99">Acceso exclusivo para colegas de la jurisdicción Zárate–Campana.</p>
   </aside>
 
   <main class="auth-main">
@@ -66,7 +66,7 @@
           <div class="field"><label for="upTel">Celular</label><input class="input" id="upTel" name="telefono" type="tel" autocomplete="tel" required></div>
         </div>
         <div class="field"><label for="upPass">Contraseña</label><input class="input" id="upPass" name="password" type="password" autocomplete="new-password" minlength="8" required><div class="hint">Mínimo 8 caracteres.</div></div>
-        <label class="check"><input type="checkbox" name="acepto" required>Declaro ser colegiado/a activo/a y acepto que mis datos se usen para verificar mi matrícula, comunicarme novedades e integrar la agenda interna del sitio.</label>
+        <label class="check"><input type="checkbox" name="acepto" required>Declaro ser profesional activo/a y acepto que mis datos se usen para verificar mi matrícula, comunicarme novedades e integrar la agenda interna del sitio.</label>
         <label class="check"><input type="checkbox" name="terminos" required>Leí y acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a>. Entiendo que el uso del material es responsabilidad exclusiva mía.</label>
         <div class="alert" id="upAlert" role="status"></div>
         <button class="btn block" type="submit">Crear mi cuenta</button>
@@ -76,9 +76,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206c"></script>
-<script src="js/icons.js?v=20261206c"></script>
-<script src="js/api.js?v=20261206c"></script>
+<script src="js/config.js?v=20261206d"></script>
+<script src="js/icons.js?v=20261206d"></script>
+<script src="js/api.js?v=20261206d"></script>
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
   const $ = (s) => document.querySelector(s);
@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!/^\S+@\S+\.\S+$/.test(f.email)) return say(a, "error", "Revisá el email.");
     if ((f.telefono || "").replace(/\D/g, "").length < 8) return say(a, "error", "Ingresá tu celular, con código de área.");
     if ((f.password || "").length < 8) return say(a, "error", "La contraseña debe tener al menos 8 caracteres.");
-    if (!f.acepto) return say(a, "error", "Necesitamos que confirmes que sos colegiado/a.");
+    if (!f.acepto) return say(a, "error", "Necesitamos que confirmes que sos profesional activo/a.");
     if (!f.terminos) return say(a, "error", "Para registrarte tenés que aceptar los términos y condiciones.");
     const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
     // "v1" es la versión de los términos: la base la exige para crear la cuenta

@@ -10,7 +10,7 @@
 <script src="../js/config.js?v=20261205k"></script>
 <script src="../js/api.js?v=20261205k"></script>
 <script>
-/* Sólo para colegiados aprobados */
+/* Sólo para usuarios aprobados */
 (async () => {
   let u = null; try { u = await window.NI.getUser(); } catch (e) {}
   if (!u) return location.replace("../acceso.html");
@@ -123,7 +123,7 @@
   <p>Necesitás:</p>
   <ul>
     <li>Una computadora o celular con un navegador actualizado (Chrome, Safari, Edge o Firefox).</li>
-    <li>Entrar al panel del colegiado con tu cuenta aprobada.</li>
+    <li>Entrar a tu panel con tu cuenta aprobada.</li>
     <li>Los datos de la inmobiliaria: nombre, corredor, matrícula, oficina y horario. Se cargan una sola vez.</li>
     <li>El logo de la inmobiliaria, si querés que aparezca en los documentos (archivo JPG o PNG).</li>
   </ul>
@@ -507,7 +507,7 @@
 
 <footer>
   <p><a href="../panel.html#modelos">← Volver a Reservas y contratos</a></p>
-  <p>Manual de Reservas y contratos · corredorespublicos. Si detectás un error en un documento, avisanos desde Consultas y denuncias.</p>
+  <p>Manual de Reservas y contratos · corredorespublicos. Si detectás un error en un documento, avisanos desde Consultas y propuestas.</p>
 </footer>
 
 </main>

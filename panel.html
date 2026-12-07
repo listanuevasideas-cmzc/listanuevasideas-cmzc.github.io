@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel del colegiado · corredorespublicos</title>
+  <title>Mi panel · corredorespublicos</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0d1b2a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261206c">
+  <link rel="stylesheet" href="css/styles.css?v=20261206d">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -28,7 +28,7 @@
       <a href="#agenda" data-agenda hidden><svg><use href="#i-user"/></svg>Agenda de contactos</a>
       <a href="#solicitudes" data-colab hidden><svg><use href="#i-shield"/></svg>Registros pendientes<span class="count" id="solBadge" hidden></span></a>
       <span class="sep">Participá</span>
-      <a href="#consultas"><svg><use href="#i-chat"/></svg>Consultas y denuncias</a>
+      <a href="#consultas"><svg><use href="#i-chat"/></svg>Consultas y propuestas</a>
       <a href="#perfil"><svg><use href="#i-user"/></svg>Mi perfil</a>
       <span class="sep" data-admin hidden>Gestión</span>
       <a href="#admin" data-admin hidden><svg><use href="#i-shield"/></svg>Administración<span class="count" id="adminBadge" hidden></span></a>
@@ -171,7 +171,7 @@
 
       <!-- CAPACITACIONES -->
       <section class="view" id="v-capacitaciones">
-        <div class="view-head"><h1>Capacitaciones</h1><p>Cursos y charlas sin costo para colegiados. ¿Querés proponer un tema? Escribinos desde Consultas.</p></div>
+        <div class="view-head"><h1>Capacitaciones</h1><p>Cursos y charlas sin costo para colegas. ¿Querés proponer un tema? Escribinos desde Consultas y propuestas.</p></div>
         <div class="panel"><ul class="list" id="eventList"></ul></div>
       </section>
 
@@ -193,13 +193,13 @@
 
       <!-- CONSULTAS -->
       <section class="view" id="v-consultas">
-        <div class="view-head"><h1>Consultas y denuncias</h1><p>Escribinos directamente. Las denuncias por ejercicio ilegal se tratan con reserva.</p></div>
+        <div class="view-head"><h1>Consultas y propuestas</h1><p>Escribinos directamente: consultas, ideas, temas para capacitaciones o herramientas que te gustaría tener.</p></div>
         <form class="panel calc form" id="consForm" style="max-width:720px" novalidate>
           <div class="field"><label for="consTipo">Tipo</label>
             <select class="input" id="consTipo" name="tipo">
-              <option>Consulta</option><option>Sugerencia / propuesta</option><option>Denuncia por ejercicio ilegal</option><option>Pedido de un modelo o herramienta</option>
+              <option>Consulta</option><option>Propuesta o sugerencia</option><option>Pedido de un modelo o herramienta</option>
             </select></div>
-          <div class="field"><label for="consMsg">Mensaje</label><textarea class="input" id="consMsg" name="mensaje" required placeholder="Contanos con el mayor detalle posible. Si es una denuncia: dirección, nombre comercial, redes o portales donde publica."></textarea></div>
+          <div class="field"><label for="consMsg">Mensaje</label><textarea class="input" id="consMsg" name="mensaje" required placeholder="Contanos con el mayor detalle posible."></textarea></div>
           <div class="alert" id="consAlert" role="status"></div>
           <div><button class="btn" type="submit">Enviar <svg><use href="#i-arrow"/></svg></button></div>
         </form>
@@ -207,7 +207,7 @@
 
       <!-- PERFIL -->
       <section class="view" id="v-perfil">
-        <div class="view-head"><h1>Mi perfil</h1><p>Tus datos de colegiado. Para corregir nombre o matrícula, escribinos desde Consultas.</p></div>
+        <div class="view-head"><h1>Mi perfil</h1><p>Tus datos de matriculado/a. Para corregir nombre o matrícula, escribinos desde Consultas y propuestas.</p></div>
         <div class="calc-grid">
           <form class="panel calc form" id="perfForm" novalidate>
             <h2>Datos</h2>
@@ -234,9 +234,9 @@
 
       <!-- ADMINISTRACIÓN (sólo administradores) -->
       <section class="view" id="v-admin" data-admin hidden>
-        <div class="view-head"><h1>Administración</h1><p>Aprobá colegiados y cargá el contenido del panel. Sólo lo ven los administradores.</p></div>
+        <div class="view-head"><h1>Administración</h1><p>Aprobá matriculados/as y cargá el contenido del panel. Sólo lo ven los administradores.</p></div>
         <div class="toolbar" id="admTabs" role="tablist">
-          <button class="chip" data-tab="colegiados" aria-pressed="true">Colegiados <span class="count" id="cntPend" hidden></span></button>
+          <button class="chip" data-tab="colegiados" aria-pressed="true">Matriculados <span class="count" id="cntPend" hidden></span></button>
           <button class="chip" data-tab="eventos" aria-pressed="false">Capacitaciones</button>
           <button class="chip" data-tab="contactos" aria-pressed="false">Contactos</button>
           <button class="chip" data-tab="mensajes" aria-pressed="false">Mensajes <span class="count" id="cntMsg" hidden></span></button>
@@ -262,16 +262,16 @@
   <div class="wrap"><div class="card status-card">
     <div class="ico"><svg><use href="#i-clock"/></svg></div>
     <h1 style="font-size:1.9rem">Estamos verificando tu matrícula</h1>
-    <p class="muted">Recibimos tu registro. En cuanto confirmemos que sos colegiado/a de la jurisdicción, habilitamos tu acceso y te avisamos por email.</p>
+    <p class="muted">Recibimos tu registro. En cuanto confirmemos que sos profesional matriculado/a de la jurisdicción, habilitamos tu acceso y te avisamos por email.</p>
     <p style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.6rem"><a class="btn ghost" href="index.html">Volver al inicio</a><button class="btn" data-logout>Cerrar sesión</button></p>
   </div></div>
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206c"></script>
-<script src="js/icons.js?v=20261206c"></script>
-<script src="js/api.js?v=20261206c"></script>
-<script src="js/admin.js?v=20261206c"></script>
-<script src="js/panel.js?v=20261206c"></script>
+<script src="js/config.js?v=20261206d"></script>
+<script src="js/icons.js?v=20261206d"></script>
+<script src="js/api.js?v=20261206d"></script>
+<script src="js/admin.js?v=20261206d"></script>
+<script src="js/panel.js?v=20261206d"></script>
 </body>
 </html>

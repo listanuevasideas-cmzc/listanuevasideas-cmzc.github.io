@@ -1,4 +1,4 @@
-/* Panel privado del colegiado */
+/* Panel privado */
 document.addEventListener("DOMContentLoaded", async () => {
   const $ = (s) => document.querySelector(s), u = window.NIu, cfg = window.NI_CONFIG;
   const say = (el, type, msg) => { el.className = "alert show " + type; el.textContent = msg; };
@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#agLista").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-quitar]"); if (!b || !esAdmin) return;
     const c = contactos[+b.dataset.quitar], manual = c.origen === "manual";
-    if (!confirm(manual ? `¿Eliminar a ${c.nombre}? No se puede deshacer.` : `¿Eliminar a ${c.nombre} de la agenda? Su cuenta sigue activa y podés volver a agregarlo desde Administración → Colegiados.`)) return;
+    if (!confirm(manual ? `¿Eliminar a ${c.nombre}? No se puede deshacer.` : `¿Eliminar a ${c.nombre} de la agenda? Su cuenta sigue activa y podés volver a agregarlo desde Administración → Matriculados.`)) return;
     b.disabled = true;
     const { error } = manual ? await NI.admin.borrar("contactos", c.id) : await NI.admin.setPerfil(c.perfil_id, { oculto_agenda: true });
     if (error) { b.disabled = false; return alert("No se pudo eliminar. Probá de nuevo."); }

@@ -1,4 +1,4 @@
-// Envía por email la invitación a un curso a los colegiados aprobados. Sólo la puede usar el administrador.
+// Envía por email la invitación a un curso a los colegas aprobados. Sólo la puede usar el administrador.
 // Pedido: { id: <evento>, prueba: true|false }  (prueba = sólo al email del administrador)
 // Usa los secretos SMTP_USER y SMTP_PASS (los mismos que aviso-mensaje).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   let para: string[] = [auth.user.email!];
   if (prueba !== true) {
     const { data: lista, error } = await sb.from("perfiles").select("email").eq("estado", "aprobado").not("email", "is", null);
-    if (error) return resp({ error: "No se pudo leer la lista de colegiados." }, 500);
+    if (error) return resp({ error: "No se pudo leer la lista de colegas." }, 500);
     para = [...new Set(lista.map((p) => String(p.email).trim().toLowerCase()).filter(Boolean))];
   }
 
@@ -70,7 +70,7 @@ ${e.encabezado ? `<p style="margin:0 0 22px;font-size:15px;line-height:1.6">${es
       const tanda = para.slice(i, i + 50);
       await smtp.sendMail({
         from: { name: "corredorespublicos", address: user },
-        to: prueba === true ? tanda : { name: "Colegiados", address: user },
+        to: prueba === true ? tanda : { name: "Colegas", address: user },
         bcc: prueba === true ? undefined : tanda,
         subject: `${prueba === true ? "[Prueba] " : ""}Capacitación: ${String(e.titulo).replace(/[\r\n]+/g, " ").slice(0, 150)}`,
         html, text,
