@@ -351,8 +351,24 @@ window.initAdmin = function ({ user, perfil, refrescar, soloMensajes }) {
     $("#conLista").innerHTML = lista.map(x => x.html).join("") || `<li class="empty">${items.length ? "No hay coincidencias." : "Todavía no hay contactos."}</li>`;
   }
 
+  // Mensajes: buscador (por nombre, email, matrícula, tipo, texto o respuesta) y exportación de todos a CSV
+  let buscaMsg = "";
   function vistaMensajes() {
-    body.innerHTML = `<div class="panel"><ul class="list adm-list">${mensajes.map(m => `
+    body.innerHTML = `
+      <div class="toolbar"><input class="input" id="msgBuscar" type="search" placeholder="Buscar por nombre, email, matrícula o texto" aria-label="Buscar mensajes" value="${u.esc(buscaMsg)}">
+        <button class="btn sm ghost" type="button" id="msgExportar"><svg><use href="#i-download"/></svg>Exportar todo (${mensajes.length})</button></div>
+      <p class="note" id="msgCuenta"></p>
+      <div class="panel"><ul class="list adm-list" id="msgLista"></ul></div>`;
+    $("#msgBuscar").oninput = (e) => { buscaMsg = e.target.value; pintarMensajes(); };
+    $("#msgExportar").onclick = exportarMensajes;
+    $("#msgExportar").disabled = !mensajes.length;
+    pintarMensajes();
+  }
+  function pintarMensajes() {
+    const q = sinAcentos(buscaMsg.trim());
+    const lista = q ? mensajes.filter(m => sinAcentos([m.nombre, m.email, m.matricula, m.tipo, m.mensaje, m.respuesta, m.respondido_por].join(" ")).includes(q)) : mensajes;
+    $("#msgCuenta").textContent = q ? `${lista.length} de ${mensajes.length} mensajes` : "";
+    $("#msgLista").innerHTML = lista.map(m => `
       <li class="adm-row ${m.leido ? "" : "nuevo"}">
         <div class="adm-main">
           <div class="t">${u.esc(m.nombre || "Sin nombre")} ${m.leido ? "" : '<span class="tag warn">Nuevo</span>'} <span class="tag sand">${u.esc(m.tipo || "Contacto web")}</span></div>
@@ -365,7 +381,14 @@ window.initAdmin = function ({ user, perfil, refrescar, soloMensajes }) {
           <button class="btn sm ghost" data-acc="${m.leido ? "noleido" : "leido"}" data-id="${m.id}">${m.leido ? "Marcar no leído" : "Marcar leído"}</button>
           ${soloMensajes ? "" : `<button class="btn sm ghost danger" data-acc="borrarmsg" data-id="${m.id}">Borrar</button>`}
         </div>
-      </li>`).join("") || '<li class="empty">No hay mensajes.</li>'}</ul></div>`;
+      </li>`).join("") || `<li class="empty">${mensajes.length ? "No hay mensajes que coincidan con la búsqueda." : "No hay mensajes."}</li>`;
+  }
+  // Exporta todos los mensajes (sin importar la búsqueda), del más nuevo al más viejo
+  function exportarMensajes() {
+    const f = (d) => d ? `${u.fecha(d, { day: "2-digit", month: "2-digit", year: "numeric" })} ${u.hora(d)}` : "";
+    bajarCSV(`mensajes-${hoy()}.csv`, [["Fecha", "Tipo", "Nombre", "Email", "Matrícula", "Mensaje", "Leído", "Respondido el", "Respondido por", "Respuesta"],
+      ...mensajes.map(m => [f(m.creado), m.tipo || "Contacto web", m.nombre, m.email, m.matricula, m.mensaje, m.leido ? "Sí" : "No", f(m.respondido), m.respondido_por, m.respuesta])]);
+    toast(`Se exportaron ${mensajes.length} mensajes.`);
   }
 
   async function mostrar() {
