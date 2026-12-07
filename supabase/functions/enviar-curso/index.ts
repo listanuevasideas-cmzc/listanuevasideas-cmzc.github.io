@@ -1,6 +1,7 @@
 // Envía por email la invitación a un curso a los colegas aprobados. Sólo la puede usar el administrador.
 // Pedido: { id: <evento>, prueba: true|false }  (prueba = sólo al email del administrador)
-// Usa los secretos SMTP_USER y SMTP_PASS (los mismos que aviso-mensaje).
+// Usa los secretos SMTP_HOST, SMTP_PORT, SMTP_USER y SMTP_PASS (los mismos que aviso-mensaje).
+// Sin SMTP_HOST/SMTP_PORT usa Gmail (smtp.gmail.com:465), como antes.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import nodemailer from "npm:nodemailer@6.9.14";
 
@@ -62,7 +63,8 @@ ${e.encabezado ? `<p style="margin:0 0 22px;font-size:15px;line-height:1.6">${es
   const text = `${e.titulo}\n${datos.join("\n")}\n\n${e.encabezado ?? ""}\n\nInscribite acá: ${link}\n\ncorredorespublicos (no es el sitio oficial del Colegio).`;
 
   // Puerto 465: Supabase bloquea el 587 en las funciones.
-  const smtp = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
+  const puerto = Number(Deno.env.get("SMTP_PORT") ?? 465); // 465 = SSL; otro puerto = STARTTLS
+  const smtp = nodemailer.createTransport({ host: Deno.env.get("SMTP_HOST") ?? "smtp.gmail.com", port: puerto, secure: puerto === 465, auth: { user, pass } });
   let enviados = 0;
   try {
     // En tandas con copia oculta: nadie ve las direcciones de los demás

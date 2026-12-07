@@ -1,5 +1,6 @@
 // Avisa por email cada mensaje nuevo de la tabla "mensajes".
-// Secretos (Supabase → Edge Functions → Secrets): SMTP_USER, SMTP_PASS (contraseña de aplicación de Gmail), AVISO_PARA.
+// Secretos (Supabase → Edge Functions → Secrets): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS y AVISO_PARA (a dónde llega el aviso).
+// Sin SMTP_HOST/SMTP_PORT usa Gmail (smtp.gmail.com:465), como antes.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import nodemailer from "npm:nodemailer@6.9.14";
 
@@ -19,7 +20,8 @@ Deno.serve(async (req) => {
   const limpio = (s: unknown) => String(s ?? "").replace(/[\r\n]+/g, " ").slice(0, 120);
   try {
     // Puerto 465: Supabase bloquea el 587 en las funciones.
-    await nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } }).sendMail({
+    const puerto = Number(Deno.env.get("SMTP_PORT") ?? 465); // 465 = SSL; otro puerto = STARTTLS
+    await nodemailer.createTransport({ host: Deno.env.get("SMTP_HOST") ?? "smtp.gmail.com", port: puerto, secure: puerto === 465, auth: { user, pass } }).sendMail({
       from: { name: "Sitio corredorespublicos", address: user },
       to: para,
       replyTo: /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(m.email ?? "") ? m.email : undefined,

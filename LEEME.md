@@ -49,7 +49,7 @@ Todo eso también se puede hacer desde Supabase → Table Editor (tablas `perfil
 ## Aviso de mensajes por email
 
 Cada mensaje (formulario de contacto y "Consultas y propuestas") se reenvía por email con la función `aviso-mensaje`.
-Necesita tres secretos en Supabase → Edge Functions → Secrets: `SMTP_USER` (Gmail de la lista),
+Necesita estos secretos en Supabase → Edge Functions → Secrets: `SMTP_HOST` (`c2541710.ferozo.com`), `SMTP_PORT` (`465`), `SMTP_USER` (`hola@corredorespublicos.com.ar`),
 `SMTP_PASS` (contraseña de aplicación) y `AVISO_PARA` (quién recibe; varios separados por coma).
 
 Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un matriculado/a, ve la agenda de contactos y aprueba o rechaza registros pendientes; en la base es `ver_agenda`) y **Matriculado/a**.
