@@ -72,3 +72,5 @@ Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colabo
 
 - **Aprobar confirma el email (13/12/2026):** al aprobar a alguien queda confirmado su email y puede entrar con su contraseña aunque no haya tocado el enlace. Por eso conviene verificar que el email sea de esa persona antes de aprobar.
 - **“Me registré y no llegó el mail”:** si el email ya tenía cuenta, Supabase no envía nada (aunque la pantalla diga que sí): que use “Olvidé mi contraseña”.
+
+- **Eliminar usuarios (13/12/2026):** Administración → Matriculados → **Eliminar** borra la cuenta por completo (acceso, datos e inscripciones), con confirmación; no se puede deshacer. “Quitar acceso” sigue siendo la opción reversible. El administrador no se puede eliminar.

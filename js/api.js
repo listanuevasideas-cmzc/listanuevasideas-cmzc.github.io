@@ -172,6 +172,8 @@
         const detalle = await error.context?.json?.().catch(() => null);
         return { error: { message: detalle?.error || "No se pudo enviar." } };
       },
+      // Elimina la cuenta por completo (acceso, perfil e inscripciones). La base sólo se lo permite al administrador.
+      async eliminarUsuario(id) { return sb.rpc("eliminar_usuario", { usuario: id }); },
       async enviarCurso(id, prueba) {
         const { data, error } = await sb.functions.invoke("enviar-curso", { body: { id, prueba } });
         if (!error) return { data };

@@ -161,6 +161,7 @@ window.initAdmin = function ({ user, perfil, refrescar, soloMensajes }) {
         acciones.push(`<button class="btn sm ghost" data-acc="editarperfil" data-id="${p.id}">Editar datos</button>`);
         if (p.oculto_agenda) acciones.push(`<button class="btn sm ghost" data-acc="mostrar" data-id="${p.id}">Volver a la agenda</button>`);
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
+        if (!yo && p.rol !== "admin") acciones.push(`<button class="btn sm ghost danger" data-acc="eliminarcuenta" data-id="${p.id}">Eliminar</button>`);
         return `<li class="adm-row">
           <div class="adm-main">
             <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Administrador</span>' : p.ver_agenda ? '<span class="tag sand">Colaborador</span>' : '<span class="tag">Matriculado/a</span>'} <span class="tag ${cls}">${txt}</span>${p.acceso_avisado ? ` <span class="tag ok">Avisado el ${u.fecha(p.acceso_avisado, { day: "numeric", month: "short" })}</span>` : ""}</div>
@@ -432,6 +433,15 @@ window.initAdmin = function ({ user, perfil, refrescar, soloMensajes }) {
         if (error) return "No se pudo guardar: " + error.message;
         toast("Datos guardados."); await contadores(); await mostrar(); refrescar();
       });
+    }
+    if (acc === "eliminarcuenta") {
+      if (!p) return;
+      if (!confirm(`¿Eliminar definitivamente la cuenta de ${nombreP || "esta persona"} (${p.email || "sin email"})?\n\nSe borran su acceso, sus datos y sus inscripciones a cursos. No se puede deshacer.\n\nSi sólo querés que no pueda entrar, usá “Quitar acceso”.`)) return;
+      b.disabled = true;
+      const { error } = await A.eliminarUsuario(id);
+      if (error) { b.disabled = false; return toast("No se pudo eliminar: " + error.message, "error"); }
+      toast(`Se eliminó la cuenta de ${nombreP || p.email}.`);
+      await contadores(); vistaColegiados(); return refrescar();
     }
     if (acc === "avisar") {
       if (!p) return;

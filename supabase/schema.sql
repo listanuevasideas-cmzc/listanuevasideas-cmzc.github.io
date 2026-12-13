@@ -266,3 +266,6 @@ grant execute on function public.agenda() to authenticated;
 
 -- Aprobar confirma el email (migración aprobar_confirma_email): el disparador privado.confirmar_email_al_aprobar, al pasar
 --   estado a 'aprobado', completa auth.users.email_confirmed_at si estaba vacío, así puede ingresar sin tocar el enlace.
+
+-- Eliminar cuentas (migración admin_eliminar_usuario): public.eliminar_usuario(uuid), sólo administrador (no puede
+--   borrarse a sí mismo ni a otro admin). Borra auth.users y en cascada el perfil y las inscripciones.
