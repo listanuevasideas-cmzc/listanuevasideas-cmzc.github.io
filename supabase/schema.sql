@@ -263,3 +263,6 @@ grant execute on function public.agenda() to authenticated;
 -- Colaborador y mensajes (migración colaborador_lee_y_responde_mensajes): políticas "colaborador lee mensajes" y
 --   "colaborador actualiza mensajes" (privado.es_colaborador()); el disparador privado.proteger_mensaje deja que un no
 --   administrador cambie sólo "leido". No puede borrar. mensajes.respondido_por guarda quién envió la última respuesta.
+
+-- Aprobar confirma el email (migración aprobar_confirma_email): el disparador privado.confirmar_email_al_aprobar, al pasar
+--   estado a 'aprobado', completa auth.users.email_confirmed_at si estaba vacío, así puede ingresar sin tocar el enlace.

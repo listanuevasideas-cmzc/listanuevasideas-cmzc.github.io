@@ -69,3 +69,6 @@ Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colabo
 - **Colaborador y mensajes (07/12/2026):** el Colaborador tiene en su menú **Mensajes**: ve todos los mensajes, los marca leídos y los responde desde el sitio (salen desde hola@). No puede borrarlos. Debajo de cada respuesta figura quién la mandó.
 
 - **Mensajes: buscar y exportar (07/12/2026):** arriba de la lista hay un buscador (nombre, email, matrícula, tipo, texto o respuesta, sin importar tildes) y “Exportar todo”, que baja un CSV con todos los mensajes y sus respuestas. Lo usan el administrador y los Colaboradores.
+
+- **Aprobar confirma el email (13/12/2026):** al aprobar a alguien queda confirmado su email y puede entrar con su contraseña aunque no haya tocado el enlace. Por eso conviene verificar que el email sea de esa persona antes de aprobar.
+- **“Me registré y no llegó el mail”:** si el email ya tenía cuenta, Supabase no envía nada (aunque la pantalla diga que sí): que use “Olvidé mi contraseña”.
