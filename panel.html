@@ -11,11 +11,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261207e">
-  <style>body{visibility:hidden}body.ready{visibility:visible}</style>
+  <link rel="stylesheet" href="css/styles.css?v=20261213a">
+  <style>
+    /* Mientras carga se ve un aviso (nunca una página en blanco) */
+    body:not(.ready) #app{visibility:hidden}
+    #cargando{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#f6f5f1;color:#0d1b2a;font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;z-index:50}
+    body.ready #cargando{display:none}
+    #cargando b{font-family:Fraunces,Georgia,serif;font-size:1.4rem}
+    #cargando a{display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600}
+  </style>
+  <script>
+    // Se guarda cómo se llegó (p. ej. desde el mail de confirmación) antes de que se limpie la dirección
+    window.NI_LLEGADA = location.hash;
+    (function () {
+      var mostrar = function () { var x = document.getElementById("cargandoAyuda"); if (x && !document.body.classList.contains("ready")) x.hidden = false; };
+      setTimeout(mostrar, 8000);
+      addEventListener("error", function () { setTimeout(mostrar, 1500); }, true);
+      addEventListener("unhandledrejection", function () { setTimeout(mostrar, 1500); });
+    })();
+  </script>
 </head>
 <body>
 
+<div id="cargando" role="status">
+  <b>corredorespublicos</b>
+  <span>Verificando tu acceso…</span>
+  <div id="cargandoAyuda" hidden>
+    <p style="max-width:340px;line-height:1.5">Está tardando más de lo normal. Si abriste el enlace desde la app de correo, abrilo en <b style="font:inherit;font-weight:700">Chrome o Safari</b>, o ingresá con tu email y contraseña.</p>
+    <p><a href="acceso.html">Ingresar al sitio</a></p>
+  </div>
+</div>
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <a href="index.html" class="brand brand-full" aria-label="corredorespublicos, inicio"><img class="brand-logo" src="img/logo-claro.png" alt="corredorespublicos" width="896" height="236"></a>
@@ -268,10 +293,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261207e"></script>
-<script src="js/icons.js?v=20261207e"></script>
-<script src="js/api.js?v=20261207e"></script>
-<script src="js/admin.js?v=20261207e"></script>
-<script src="js/panel.js?v=20261207e"></script>
+<script src="js/config.js?v=20261213a"></script>
+<script src="js/icons.js?v=20261213a"></script>
+<script src="js/api.js?v=20261213a"></script>
+<script src="js/admin.js?v=20261213a"></script>
+<script src="js/panel.js?v=20261213a"></script>
 </body>
 </html>

@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (p.estado !== "aprobado") {
     $("#app").replaceWith($("#tplPendiente").content.cloneNode(true));
     document.querySelector("[data-logout]").onclick = logout;
+    // Recién confirmó el email desde el enlace: decírselo
+    if (p.estado === "pendiente" && /type=signup/.test(window.NI_LLEGADA || "")) {
+      document.querySelector(".status-card h1").textContent = "¡Email confirmado!";
+      document.querySelector(".status-card p").textContent = "Ahora verificamos tu matrícula. Cuando habilitemos tu acceso te avisamos por email.";
+    }
     if (p.estado === "rechazado") {
       document.querySelector(".status-card h1").textContent = "No pudimos verificar tu matrícula";
       document.querySelector(".status-card p").textContent = "Si creés que es un error, escribinos desde el formulario de contacto del sitio con tu número de matrícula.";
